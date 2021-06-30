@@ -16,6 +16,8 @@
 
 package com.android.stk;
 
+import static com.android.internal.telephony.cat.CatCmdMessage.BrowserTerminationCauses.USER_TERMINATION;
+
 import com.android.internal.telephony.cat.AppInterface;
 import com.android.internal.telephony.uicc.IccRefreshResponse;
 import com.android.internal.telephony.cat.CatLog;
@@ -33,6 +35,20 @@ import com.android.internal.telephony.cat.AppInterface;
 public class StkCmdReceiver extends BroadcastReceiver {
     private static final String LOG_TAG = StkCmdReceiver.class.getSimpleName();
 
+    private static final String BROWSER_TERMINATE_ACTION =
+            "com.stk.intent.action.browser_terminate_action";
+    // This is used if Browser termination was erroneous
+    private static final String BROWSER_TERMINATION_CAUSE = "browser_termination_cause";
+
+    private void handleBrowserTerminationEvent(Context context, Intent intent) {
+        Bundle args = new Bundle();
+        int browserTerminationCause = USER_TERMINATION;
+        args.putInt(StkAppService.OPCODE, StkAppService.OP_BROWSER_TERMINATION);
+        browserTerminationCause = intent.getIntExtra(BROWSER_TERMINATION_CAUSE, USER_TERMINATION);
+        args.putInt(BROWSER_TERMINATION_CAUSE, browserTerminationCause);
+        context.startService(new Intent(context, StkAppService.class).putExtras(args));
+    }
+
     @Override
     public void onReceive(Context context, Intent intent) {
         String action = intent.getAction();
@@ -48,6 +64,8 @@ public class StkCmdReceiver extends BroadcastReceiver {
             handleAction(context, intent, StkAppService.OP_CARD_STATUS_CHANGED);
         } else if (action.equals(AppInterface.CAT_ALPHA_NOTIFY_ACTION)) {
             handleAction(context, intent, StkAppService.OP_ALPHA_NOTIFY);
+        } else if (action.equals(BROWSER_TERMINATE_ACTION)) {
+            handleBrowserTerminationEvent(context, intent);
         }
     }
 
