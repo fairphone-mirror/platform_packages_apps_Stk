@@ -1716,12 +1716,15 @@ public class StkAppService extends Service implements Runnable {
         builder.setContentText(message);
 
         Menu menu = getMainMenu(slotId);
-        if (menu == null || TextUtils.isEmpty(menu.title)) {
+        // add by T2M.zhangrenjie for FP4-2257 2021-08-20 begin
+
+        /*if (menu == null || TextUtils.isEmpty(menu.title)) {
             builder.setContentTitle("");
         } else {
             builder.setContentTitle(menu.title);
-        }
-
+        }*/
+        // add by T2M.zhangrenjie for FP4-2257 2021-08-20 end
+        builder.setContentTitle("");
         builder.setSmallIcon(R.drawable.stat_notify_sim_toolkit);
         builder.setOngoing(true);
         builder.setOnlyAlertOnce(true);
@@ -2193,12 +2196,15 @@ public class StkAppService extends Service implements Runnable {
             createAllChannels();
             final Notification.Builder notificationBuilder = new Notification.Builder(
                     StkAppService.this, STK_NOTIFICATION_CHANNEL_ID);
-            if (mStkContext[slotId].mMainCmd != null &&
+            // add by T2M.zhangrenjie for FP4-2257 2021-08-20 begin
+            /*if (mStkContext[slotId].mMainCmd != null &&
                     mStkContext[slotId].mMainCmd.getMenu() != null) {
                 notificationBuilder.setContentTitle(mStkContext[slotId].mMainCmd.getMenu().title);
             } else {
                 notificationBuilder.setContentTitle("");
-            }
+            }*/
+            notificationBuilder.setContentTitle("");
+            // add by T2M.zhangrenjie for FP4-2257 2021-08-20 end
             notificationBuilder
                     .setSmallIcon(R.drawable.stat_notify_sim_toolkit);
             notificationBuilder.setContentIntent(pendingIntent);
