@@ -1711,7 +1711,14 @@ public class StkAppService extends Service implements Runnable {
 
     private void launchNotificationOnKeyguard(int slotId, String message) {
         Notification.Builder builder = new Notification.Builder(this, STK_NOTIFICATION_CHANNEL_ID);
-        setNotificationTitle(slotId, builder);
+
+        // add by T2M.zhangrenjie for FP4-2257 2021-08-20 begin
+        /*setNotificationTitle(slotId, builder);*/
+        Bundle extras = new Bundle();
+        extras.putString(Notification.EXTRA_SUBSTITUTE_APP_NAME, " ");
+        builder.addExtras(extras);
+        builder.setContentTitle("");
+        // add by T2M.zhangrenjie for FP4-2257 2021-08-20 end
 
         builder.setStyle(new Notification.BigTextStyle(builder).bigText(message));
         builder.setContentText(message);
@@ -2186,7 +2193,13 @@ public class StkAppService extends Service implements Runnable {
             createAllChannels();
             final Notification.Builder notificationBuilder = new Notification.Builder(
                     StkAppService.this, STK_NOTIFICATION_CHANNEL_ID);
-            setNotificationTitle(slotId, notificationBuilder);
+            // add by T2M.zhangrenjie for FP4-2257 2021-08-20 begin
+            /*setNotificationTitle(slotId, notificationBuilder);*/
+            Bundle extras = new Bundle();
+            extras.putString(Notification.EXTRA_SUBSTITUTE_APP_NAME, " ");
+            notificationBuilder.addExtras(extras);
+            notificationBuilder.setContentTitle("");
+            // add by T2M.zhangrenjie for FP4-2257 2021-08-20 end
             notificationBuilder
                     .setSmallIcon(R.drawable.stat_notify_sim_toolkit);
             notificationBuilder.setContentIntent(pendingIntent);
