@@ -1710,7 +1710,11 @@ public class StkAppService extends Service implements Runnable {
 
     private void launchNotificationOnKeyguard(int slotId, String message) {
         Notification.Builder builder = new Notification.Builder(this, STK_NOTIFICATION_CHANNEL_ID);
-        setNotificationTitle(slotId, builder);
+
+        Bundle extras = new Bundle();
+        extras.putString(Notification.EXTRA_SUBSTITUTE_APP_NAME, " ");
+        builder.addExtras(extras);
+        builder.setContentTitle("");
 
         builder.setStyle(new Notification.BigTextStyle(builder).bigText(message));
         builder.setContentText(message);
@@ -2162,7 +2166,10 @@ public class StkAppService extends Service implements Runnable {
             createAllChannels();
             final Notification.Builder notificationBuilder = new Notification.Builder(
                     StkAppService.this, STK_NOTIFICATION_CHANNEL_ID);
-            setNotificationTitle(slotId, notificationBuilder);
+            Bundle extras = new Bundle();
+            extras.putString(Notification.EXTRA_SUBSTITUTE_APP_NAME, " ");
+            notificationBuilder.addExtras(extras);
+            notificationBuilder.setContentTitle("");
             notificationBuilder
                     .setSmallIcon(R.drawable.stat_notify_sim_toolkit);
             notificationBuilder.setContentIntent(pendingIntent);
