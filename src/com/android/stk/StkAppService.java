@@ -1714,8 +1714,12 @@ public class StkAppService extends Service implements Runnable {
         } else {
             builder.setContentTitle(menu.title);
         }*/
-        // add by T2M.zhangrenjie for FP4-2257 2021-08-20 end
+        Bundle extras = new Bundle();
+        extras.putString(Notification.EXTRA_SUBSTITUTE_APP_NAME, " ");
+        builder.addExtras(extras);
         builder.setContentTitle("");
+        // add by T2M.zhangrenjie for FP4-2257 2021-08-20 end
+
         builder.setSmallIcon(R.drawable.stat_notify_sim_toolkit);
         builder.setOngoing(true);
         builder.setOnlyAlertOnce(true);
@@ -2194,6 +2198,9 @@ public class StkAppService extends Service implements Runnable {
             } else {
                 notificationBuilder.setContentTitle("");
             }*/
+            Bundle extras = new Bundle();
+            extras.putString(Notification.EXTRA_SUBSTITUTE_APP_NAME, " ");
+            notificationBuilder.addExtras(extras);
             notificationBuilder.setContentTitle("");
             // add by T2M.zhangrenjie for FP4-2257 2021-08-20 end
             notificationBuilder
