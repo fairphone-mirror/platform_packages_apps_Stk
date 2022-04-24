@@ -19,7 +19,9 @@ package com.android.stk;
 import static com.android.internal.telephony.cat.CatCmdMessage.SetupEventListConstants.IDLE_SCREEN_AVAILABLE_EVENT;
 import static com.android.internal.telephony.cat.CatCmdMessage.SetupEventListConstants.LANGUAGE_SELECTION_EVENT;
 import static com.android.internal.telephony.cat.CatCmdMessage.SetupEventListConstants.USER_ACTIVITY_EVENT;
-
+//add by qingyang.yi 2016.6.21 PR:1137553 add for Browser termination EVENT
+import static com.android.internal.telephony.cat.CatCmdMessage.SetupEventListConstants.BROWSER_TERMINATION_EVENT;
+//add end by qingyang.yi
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.ActivityManager.RunningTaskInfo;
@@ -295,6 +297,11 @@ public class StkAppService extends Service implements Runnable {
     // Description of the Icon that is being dispalyed in a Stk activity.
     public static final String TEXT_DEFAULT_ICON = "Stk Default Icon";
     public static final String TEXT_ICON_FROM_COMMAND="Stk Icon from Command";
+    //add by qingyang.yi 2016.6.21 PR:1137553 add for Browser termination EVENT
+    static final int OP_BROWSER_TERMINATION = 32;
+    private static final String BROWSER_TERMINATE_ACTION = "com.stk.intent.action.browser_terminate_action";
+    private static final String BROWSER_TERMINATION_CAUSE = "browser_termination_cause";
+    //add end by qingyang.yi
 
     private static final int NOTIFICATION_ON_KEYGUARD = 1;
     private static final long[] VIBRATION_PATTERN = new long[] { 0, 350, 250, 350 };
@@ -390,6 +397,9 @@ public class StkAppService extends Service implements Runnable {
         case OP_LOCALE_CHANGED:
         case OP_ALPHA_NOTIFY:
         case OP_IDLE_SCREEN:
+        //add by qingyang.yi 2016.6.21 PR:1137553 add for Browser termination EVENT
+        case OP_BROWSER_TERMINATION:
+        //add end by qingyang.yi
         case OP_STOP_TONE_USER:
             msg.obj = args;
             /* falls through */
@@ -709,6 +719,12 @@ public class StkAppService extends Service implements Runnable {
                     checkForSetupEvent(USER_ACTIVITY_EVENT, null, slot);
                 }
                 break;
+            //add by qingyang.yi 2016.6.21 PR:1137553 add for Browser termination EVENT
+            case OP_BROWSER_TERMINATION:
+                 CatLog.d(LOG_TAG, "Browser Closed");
+                 checkForSetupEvent(BROWSER_TERMINATION_EVENT, (Bundle) msg.obj,slotId);
+                 break;
+            //add end by qingyang.yi
             case EVENT_MULTI_SIM_CONFIG_CHANGED:
                 handleMultiSimConfigChanged();
                 break;
@@ -1691,11 +1707,18 @@ public class StkAppService extends Service implements Runnable {
         builder.setContentText(message);
 
         Menu menu = getMainMenu(slotId);
-        if (menu == null || TextUtils.isEmpty(menu.title)) {
+        // add by T2M.zhangrenjie for FP4-2257 2021-08-20 begin
+
+        /*if (menu == null || TextUtils.isEmpty(menu.title)) {
             builder.setContentTitle("");
         } else {
             builder.setContentTitle(menu.title);
-        }
+        }*/
+        Bundle extras = new Bundle();
+        extras.putString(Notification.EXTRA_SUBSTITUTE_APP_NAME, " ");
+        builder.addExtras(extras);
+        builder.setContentTitle("");
+        // add by T2M.zhangrenjie for FP4-2257 2021-08-20 end
 
         builder.setSmallIcon(R.drawable.stat_notify_sim_toolkit);
         builder.setOngoing(true);
@@ -1984,6 +2007,16 @@ public class StkAppService extends Service implements Runnable {
                         addedInfo = GsmAlphabet.stringToGsm8BitPacked(language);
                         sendSetUpEventResponse(event, addedInfo, slotId);
                         break;
+                    //add by qingyang.yi 2016.6.21 PR:1137553 add for Browser termination EVENT
+                    case BROWSER_TERMINATION_EVENT:
+                         int browserTerminationCause = args.getInt(BROWSER_TERMINATION_CAUSE);
+                         CatLog.d(this, "BrowserTerminationCause: " + browserTerminationCause);
+                         // Single byte is sufficient to represent browser termination cause.
+                         addedInfo = new byte[1];
+                         addedInfo[0] = (byte) browserTerminationCause;
+                         sendSetUpEventResponse(event, addedInfo, slotId);
+                         break;
+                    //add end by qingyang.yi
                     default:
                         break;
                 }
@@ -2158,12 +2191,18 @@ public class StkAppService extends Service implements Runnable {
             createAllChannels();
             final Notification.Builder notificationBuilder = new Notification.Builder(
                     StkAppService.this, STK_NOTIFICATION_CHANNEL_ID);
-            if (mStkContext[slotId].mMainCmd != null &&
+            // add by T2M.zhangrenjie for FP4-2257 2021-08-20 begin
+            /*if (mStkContext[slotId].mMainCmd != null &&
                     mStkContext[slotId].mMainCmd.getMenu() != null) {
                 notificationBuilder.setContentTitle(mStkContext[slotId].mMainCmd.getMenu().title);
             } else {
                 notificationBuilder.setContentTitle("");
-            }
+            }*/
+            Bundle extras = new Bundle();
+            extras.putString(Notification.EXTRA_SUBSTITUTE_APP_NAME, " ");
+            notificationBuilder.addExtras(extras);
+            notificationBuilder.setContentTitle("");
+            // add by T2M.zhangrenjie for FP4-2257 2021-08-20 end
             notificationBuilder
                     .setSmallIcon(R.drawable.stat_notify_sim_toolkit);
             notificationBuilder.setContentIntent(pendingIntent);

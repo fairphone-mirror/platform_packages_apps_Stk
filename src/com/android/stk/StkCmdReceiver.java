@@ -26,6 +26,10 @@ import android.os.Bundle;
 
 import com.android.internal.telephony.cat.AppInterface;
 
+//add by qingyang.yi 2016.6.21 PR:1137553 add for Browser termination EVENT
+import static com.android.internal.telephony.cat.CatCmdMessage.SetupEventListConstants.*;
+import static com.android.internal.telephony.cat.CatCmdMessage.BrowserTerminationCauses.*;
+//add end by qingyang.yi
 /**
  * Receiver class to get STK intents, broadcasted by telephony layer.
  *
@@ -34,6 +38,20 @@ public class StkCmdReceiver extends BroadcastReceiver {
     private static final String LOG_TAG =
             new Object(){}.getClass().getEnclosingClass().getSimpleName();
 
+        //add by qingyang.yi 2016.6.21 PR:1137553 add for Browser termination EVENT
+        private static final String BROWSER_TERMINATE_ACTION = "com.stk.intent.action.browser_terminate_action";
+        // This is used if Browser termination was erroneous
+        private static final String BROWSER_TERMINATION_CAUSE = "browser_termination_cause";
+
+        private void handleBrowserTerminationEvent(Context context, Intent intent) {
+            Bundle args = new Bundle();
+            int browserTerminationCause = USER_TERMINATION;
+            args.putInt(StkAppService.OPCODE, StkAppService.OP_BROWSER_TERMINATION);
+            browserTerminationCause = intent.getIntExtra(BROWSER_TERMINATION_CAUSE, USER_TERMINATION);
+            args.putInt(BROWSER_TERMINATION_CAUSE, browserTerminationCause);
+            context.startService(new Intent(context, StkAppService.class).putExtras(args));
+        }
+        //add end by qingyang.yi
     @Override
     public void onReceive(Context context, Intent intent) {
         String action = intent.getAction();
@@ -50,6 +68,11 @@ public class StkCmdReceiver extends BroadcastReceiver {
         } else if (action.equals(AppInterface.CAT_ALPHA_NOTIFY_ACTION)) {
             handleAction(context, intent, StkAppService.OP_ALPHA_NOTIFY);
         }
+        //add by qingyang.yi 2016.6.21 PR:1137553 add for Browser termination EVENT
+        else if (action.equals(BROWSER_TERMINATE_ACTION)) {
+            handleBrowserTerminationEvent(context, intent);
+        }
+        //add end by qingyang.yi
     }
 
     private void handleAction(Context context, Intent intent, int op) {
