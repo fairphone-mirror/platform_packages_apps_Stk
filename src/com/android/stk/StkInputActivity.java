@@ -479,10 +479,6 @@ public class StkInputActivity extends AppCompatActivity implements View.OnClickL
         case STATE_TEXT:
             mTextIn.setFilters(new InputFilter[] {new InputFilter.LengthFilter(mStkInput.maxLen)});
 
-            textInput.setCounterMaxLength(mStkInput.maxLen);
-            //do not show the length helper for the text input
-            textInput.setCounterEnabled(false);
-
             if (!mStkInput.echo) {
                 mTextIn.setTransformationMethod(PasswordTransformationMethod
                         .getInstance());
